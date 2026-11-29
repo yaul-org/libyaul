@@ -149,6 +149,7 @@ SH_CFLAGS_shared:= \
 SH_LDFLAGS:= \
 	-static \
 	-Wl,--gc-sections \
+	-Wl,--no-warn-rwx-segments \
 	-Wl,-Map,$(SH_BUILD_PATH)/$(SH_PROGRAM).map \
 	$(YAUL_LDFLAGS)
 
