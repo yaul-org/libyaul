@@ -17,7 +17,8 @@
 #include "cdfs.h"
 #include "fs/cd/cdfs.h"
 
-static sector_buffer_t _sector;
+/* Aligned: cd_block_transfer_data() writes it 16 bits at a time, and sector_buffer_t is packed bytes */
+static __aligned(4) sector_buffer_t _sector;
 
 static const cdfs_config_t _default_config = {
     .sector_read  = cdfs_sector_read,
@@ -220,11 +221,14 @@ _dirent_walk(cdfs_filelist_t *filelist, cdfs_filelist_walk_t walker,
     dirent_offset = 0;
 
     while (true) {
+        /* A sector's records end at a length of 0, at the sector's end, or before one that would cross it. A
+         * record that ends on the sector's last byte belongs to the sector */
         uint8_t dirent_length;
-        dirent_length  = (dirent != NULL) ? isonum_711(dirent->length) : 0;
+        dirent_length = ((dirent != NULL) && (dirent_offset < CDFS_SECTOR_SIZE)) ?
+            isonum_711(dirent->length) : 0;
 
         if ((dirent == NULL) || (dirent_length == 0) ||
-            ((dirent_offset + dirent_length) >= CDFS_SECTOR_SIZE)) {
+            ((dirent_offset + dirent_length) > CDFS_SECTOR_SIZE)) {
             dirent_sectors--;
 
             if (dirent_sectors == 0) {
@@ -299,7 +303,7 @@ _filelist_entry_populate(const cdfs_dirent_t *dirent, cdfs_entry_type_t type,
     uint8_t name_len;
     name_len = isonum_711(dirent->file_id_len);
 
-    if (type == CDFS_ENTRY_TYPE_FILE) {
+    if ((type == CDFS_ENTRY_TYPE_FILE) && (name_len >= 2)) {
         /* Minus the ';1' */
         name_len -= 2;
 
@@ -307,6 +311,11 @@ _filelist_entry_populate(const cdfs_dirent_t *dirent, cdfs_entry_type_t type,
         if ((name_len > 0) && (dirent->name[name_len - 1] == '.')) {
             name_len--;
         }
+    }
+
+    /* A longer name than the standard allows is cut to what name[] holds */
+    if (name_len > ISO_FILENAME_MAX_LENGTH) {
+        name_len = ISO_FILENAME_MAX_LENGTH;
     }
 
     (void)memcpy(filelist_entry->name, dirent->name, name_len);

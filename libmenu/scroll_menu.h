@@ -19,9 +19,9 @@ typedef enum {
 } scroll_menu_flags_t;
 
 struct scroll_menu {
-        int8_t view_height;
-        int8_t top_index;
-        int8_t bottom_index;
+        menu_cursor_t view_height;
+        menu_cursor_t top_index;
+        menu_cursor_t bottom_index;
 
         menu_entry_t *entries;
         scroll_menu_flags_t flags;
