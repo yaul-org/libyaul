@@ -132,7 +132,7 @@ _scroll(scroll_menu_t *menu, int8_t direction)
 {
         menu->_gp += direction;
 
-        const int8_t height_index = menu->view_height - 1;
+        const menu_cursor_t height_index = menu->view_height - 1;
 
         if (menu->_gp < 0) {
                 menu->_gp = 0;
