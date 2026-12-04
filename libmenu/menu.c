@@ -17,7 +17,7 @@
 static inline void __always_inline
 _menu_cursor_clamp(menu_t *menu, int8_t direction)
 {
-    int8_t cursor = menu->_cursor + direction;
+    menu_cursor_t cursor = menu->_cursor + direction;
 
     if (cursor < 0) {
         cursor = 0;

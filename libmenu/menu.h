@@ -30,7 +30,8 @@
     .cycle_fn     = _cycle                                                     \
 }
 
-typedef int8_t menu_cursor_t;
+/* A cursor counts a list's entries, which can be more than 127 (a folder's files) */
+typedef int16_t menu_cursor_t;
 typedef struct menu menu_t;
 typedef struct menu_entry menu_entry_t;
 

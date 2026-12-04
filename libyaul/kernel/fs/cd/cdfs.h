@@ -27,7 +27,9 @@ __BEGIN_DECLS
 
 /* CDFS limitations */
 #define ISO_DIR_LEVEL_MAX       8
-#define ISO_FILENAME_MAX_LENGTH 11
+/* The longest name an entry holds, without its ";1": a file's name and extension are 30 characters together
+ * with the '.' between them (ECMA-119 7.5.1), a directory's 31 (7.6.3) */
+#define ISO_FILENAME_MAX_LENGTH 31
 
 typedef uint32_t sector_t;
 
@@ -63,7 +65,7 @@ typedef struct {
     uint16_t sector_count;
 } __aligned(4) cdfs_filelist_entry_t;
 
-static_assert(sizeof(cdfs_filelist_entry_t) == 28);
+static_assert(sizeof(cdfs_filelist_entry_t) == 48);
 
 typedef struct {
     cdfs_filelist_entry_t *entries;
